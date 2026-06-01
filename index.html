@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDPRIME Guía Deportiva Pro</title>
+  <style>
+    :root{
+      --bg:#050713;
+      --card:#0d1228;
+      --card2:#111a36;
+      --text:#f4f7ff;
+      --muted:#9ca8c7;
+      --accent:#00e5ff;
+      --accent2:#ffcc00;
+      --danger:#ff4d6d;
+      --ok:#21f39b;
+      --line:rgba(255,255,255,.11);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(0,229,255,.22), transparent 32%),
+        radial-gradient(circle at 90% 15%, rgba(255,204,0,.12), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(120,61,255,.16), transparent 36%),
+        linear-gradient(180deg,#03040c,#080b1c 58%,#02030a);
+      color:var(--text);
+      min-height:100vh;
+      padding-bottom:86px;
+      overscroll-behavior:none;
+    }
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size:36px 36px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.7), transparent 70%);
+      z-index:-1;
+    }
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      padding:12px 12px 10px;
+      background:linear-gradient(180deg,rgba(5,7,19,.96),rgba(5,7,19,.78));
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,229,255,.16);
+      box-shadow:0 12px 35px rgba(0,0,0,.28);
+    }
+    .brand{
+      text-align:center;
+      margin-bottom:10px;
+      padding:4px 0 2px;
+    }
+    h1{
+      font-size:20px;
+      margin:0;
+      letter-spacing:.7px;
+      text-align:center;
+      background:linear-gradient(90deg,#fff,var(--accent),var(--accent2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      text-shadow:0 0 24px rgba(0,229,255,.16);
+    }
+    .sub{
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      margin-top:3px;
+    }
+    .controls{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+      max-width:920px;
+      margin:0 auto;
+      background:rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px;
+      padding:8px;
+    }
+    input, select, button{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:15px;
+      padding:12px 13px;
+      background:rgba(255,255,255,.075);
+      color:var(--text);
+      outline:none;
+      font-size:14px;
+      -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
+    }
+    input:focus{
+      border-color:rgba(0,229,255,.55);
+      box-shadow:0 0 0 3px rgba(0,229,255,.12);
+    }
+    select.native-hidden{
+      position:absolute;
+      opacity:0;
+      pointer-events:none;
+      height:0;
+      width:0;
+    }
+    .bubble-select{
+      width:100%;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:15px;
+      padding:12px 13px;
+      background:linear-gradient(135deg,rgba(0,229,255,.10),rgba(255,255,255,.06));
+      color:var(--text);
+      font-size:14px;
+      cursor:pointer;
+      text-align:left;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-height:45px;
+      font-weight:800;
+    }
+    .bubble-select:after{
+      content:"⌄";
+      color:var(--accent2);
+      font-weight:900;
+      font-size:18px;
+    }
+    .bubble-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.45);
+      backdrop-filter:blur(7px);
+      z-index:90;
+      display:none;
+    }
+    .bubble-backdrop.show{display:block}
+    .bubble-menu{
+      position:fixed;
+      left:12px;
+      right:12px;
+      bottom:14px;
+      z-index:100;
+      background:linear-gradient(180deg,rgba(18,27,58,.98),rgba(7,10,25,.98));
+      border:1px solid rgba(0,229,255,.28);
+      box-shadow:0 0 35px rgba(0,229,255,.22),0 22px 55px rgba(0,0,0,.55);
+      border-radius:24px;
+      padding:12px;
+      display:none;
+      max-height:72vh;
+      overflow:auto;
+    }
+    .bubble-menu.show{display:block; animation:popUp .16s ease-out}
+    @keyframes popUp{from{transform:translateY(18px);opacity:.4}to{transform:translateY(0);opacity:1}}
+    .bubble-title{
+      font-weight:900;
+      color:var(--accent2);
+      padding:6px 8px 12px;
+      text-align:center;
+      font-size:14px;
+      letter-spacing:.4px;
+    }
+    .bubble-option{
+      width:100%;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.055);
+      border-radius:16px;
+      padding:13px 12px;
+      margin-bottom:8px;
+      color:#fff;
+      font-weight:800;
+      text-align:left;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .bubble-option.active{
+      background:linear-gradient(135deg,rgba(0,229,255,.26),rgba(255,204,0,.18));
+      border-color:rgba(255,204,0,.35);
+    }
+    .bubble-option.active:after{
+      content:"✓";
+      color:var(--ok);
+      font-weight:900;
+    }
+    option{background:#111a36;color:#fff}
+    button{
+      cursor:pointer;
+      font-weight:800;
+      background:linear-gradient(135deg,rgba(0,229,255,.22),rgba(255,204,0,.16));
+      border-color:rgba(0,229,255,.35);
+    }
+    .chips{
+      display:flex;
+      gap:8px;
+      overflow:auto;
+      padding:10px 0 1px;
+      scrollbar-width:none;
+      scroll-snap-type:x proximity;
+    }
+    .chip{
+      min-width:max-content;
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.11);
+      color:#d8def5;
+      background:rgba(255,255,255,.055);
+      font-size:13px;
+      font-weight:800;
+      scroll-snap-align:start;
+    }
+    .chip.active{
+      color:#051018;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border:0;
+    }
+    main{
+      max-width:920px;
+      margin:0 auto;
+      padding:12px;
+    }
+    .status{
+      padding:12px;
+      color:#d8def5;
+      text-align:center;
+      font-size:13px;
+      background:rgba(255,255,255,.045);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      margin-bottom:8px;
+    }
+    .day-title{
+      margin:18px 0 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      font-size:16px;
+      font-weight:900;
+      color:var(--accent2);
+      text-transform:uppercase;
+      letter-spacing:.5px;
+    }
+    .day-title span:last-child{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+    }
+    .event{
+      background:linear-gradient(180deg,rgba(20,31,67,.96),rgba(8,12,30,.98));
+      border:1px solid rgba(255,255,255,.105);
+      border-left:3px solid rgba(0,229,255,.72);
+      border-radius:20px;
+      padding:13px;
+      margin-bottom:10px;
+      box-shadow:0 14px 34px rgba(0,0,0,.30);
+      position:relative;
+      overflow:hidden;
+      transform:translateZ(0);
+    }
+    .event:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:linear-gradient(90deg,rgba(0,229,255,.09),transparent 35%,rgba(255,204,0,.05));
+    }
+    .event > *{position:relative}
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:6px;
+    }
+    .time{
+      font-size:21px;
+      font-weight:900;
+      color:var(--accent);
+      min-width:62px;
+      text-shadow:0 0 16px rgba(0,229,255,.34);
+    }
+    .live{
+      color:#06130d;
+      background:var(--ok);
+      padding:5px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:900;
+      box-shadow:0 0 16px rgba(33,243,155,.35);
+    }
+    .title{
+      font-size:15px;
+      font-weight:900;
+      line-height:1.28;
+      margin-bottom:9px;
+      letter-spacing:.1px;
+    }
+    .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .tag{
+      padding:6px 9px;
+      border-radius:999px;
+      background:rgba(255,255,255,.075);
+      border:1px solid rgba(255,255,255,.09);
+      font-weight:700;
+    }
+    .channel{
+      color:#fff;
+      border-color:rgba(255,204,0,.22);
+    }
+    details.obs{
+      margin-top:9px;
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+    details.obs summary{
+      cursor:pointer;
+      color:var(--accent2);
+      font-size:12px;
+      font-weight:900;
+      list-style:none;
+      user-select:none;
+    }
+    details.obs summary::-webkit-details-marker{display:none}
+    details.obs summary:after{
+      content:" +";
+      color:var(--accent);
+    }
+    details.obs[open] summary:after{
+      content:" −";
+    }
+    .obs-text{
+      margin-top:8px;
+      color:#d8def5;
+      font-size:13px;
+      line-height:1.45;
+      background:rgba(255,255,255,.055);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:10px;
+    }
+
+    .quick-panel{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin:10px 0 8px;
+    }
+    .quick-card{
+      border:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+      border-radius:18px;
+      padding:10px 8px;
+      text-align:center;
+      font-weight:900;
+      font-size:12px;
+      color:#fff;
+    }
+    .quick-card b{
+      display:block;
+      font-size:16px;
+      color:var(--accent);
+      margin-bottom:2px;
+    }
+    .bottom-nav{
+      position:fixed;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      z-index:70;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+      padding:8px;
+      border-radius:24px;
+      background:rgba(5,7,19,.86);
+      backdrop-filter:blur(18px);
+      border:1px solid rgba(0,229,255,.18);
+      box-shadow:0 10px 35px rgba(0,0,0,.42);
+    }
+    .nav-btn{
+      border-radius:18px;
+      padding:9px 6px;
+      font-size:11px;
+      font-weight:900;
+      background:rgba(255,255,255,.06);
+      color:#d8def5;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .nav-btn.active{
+      background:linear-gradient(135deg,rgba(0,229,255,.28),rgba(255,204,0,.16));
+      color:#fff;
+      border-color:rgba(0,229,255,.35);
+    }
+    .fab-top{
+      position:fixed;
+      right:16px;
+      bottom:92px;
+      z-index:65;
+      width:48px;
+      height:48px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,var(--accent),#7b61ff);
+      color:#041018;
+      box-shadow:0 0 26px rgba(0,229,255,.36);
+      font-size:20px;
+      font-weight:900;
+      border:0;
+    }
+    .loading-card{
+      height:86px;
+      border-radius:18px;
+      margin-bottom:10px;
+      background:linear-gradient(90deg,rgba(255,255,255,.045),rgba(255,255,255,.11),rgba(255,255,255,.045));
+      background-size:240% 100%;
+      animation:shimmer 1.2s infinite linear;
+      border:1px solid rgba(255,255,255,.07);
+    }
+    @keyframes shimmer{
+      0%{background-position:120% 0}
+      100%{background-position:-120% 0}
+    }
+
+    .empty{
+      text-align:center;
+      color:var(--muted);
+      padding:35px 12px;
+      border:1px dashed var(--line);
+      border-radius:18px;
+      margin-top:12px;
+    }
+    .footer-actions{
+      display:flex;
+      gap:10px;
+      margin:18px 0 28px;
+    }
+    .load-more{
+      margin-top:10px;
+      display:none;
+    }
+    .load-more.show{
+      display:block;
+    }
+    .small{
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+      margin:10px 0 4px;
+    }
+    @media(max-width:699px){
+      header{padding:10px 10px 8px}
+      h1{font-size:18px}
+      .sub{font-size:11px}
+      main{padding:9px}
+      .controls{gap:7px}
+      input,.bubble-select,button{padding:11px 12px;font-size:13px}
+      .event{border-radius:18px;padding:12px;margin-bottom:9px}
+      .time{font-size:19px}
+      .title{font-size:14px}
+      .chips{padding-top:8px}
+      .chip{padding:8px 10px;font-size:12px}
+      .day-title{font-size:14px;margin:14px 0 8px}
+    }
+    @media(min-width:700px){
+      h1{font-size:26px}
+      .controls{grid-template-columns:1.2fr .8fr .8fr}
+      .event{padding:14px 16px}
+      .title{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+      <h1>MDPRIME GUÍA DEPORTIVA</h1>
+      <div class="sub">Guía DobleM · Eventos deportivos · España</div>
+  </div>
+  <div class="controls">
+    <input id="search" placeholder="Buscar evento, equipo, canal..." />
+    <select id="sport">
+      <option value="all">Todos los deportes</option>
+      <option value="futbol">Fútbol</option>
+      <option value="baloncesto">Baloncesto / NBA</option>
+      <option value="tenis">Tenis</option>
+      <option value="motor">Motor</option>
+      <option value="mma">MMA / Boxeo</option>
+      <option value="beisbol">Béisbol</option>
+      <option value="hockey">Hockey</option>
+      <option value="rugby">Rugby</option>
+      <option value="golf">Golf</option>
+    </select>
+    <select id="mode">
+      <option value="all">Todos</option>
+      <option value="live">Solo en directo</option>
+      <option value="today">Solo hoy</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<div class="bubble-backdrop" id="bubbleBackdrop"></div>
+<div class="bubble-menu" id="bubbleMenu" role="dialog" aria-modal="true">
+  <div class="bubble-title" id="bubbleTitle">Seleccionar</div>
+  <div id="bubbleOptions"></div>
+</div>
+
+<main>
+  <div class="quick-panel">
+    <button class="quick-card" id="quickToday"><b>HOY</b>Eventos</button>
+    <button class="quick-card" id="quickLive"><b>LIVE</b>Directo</button>
+    <button class="quick-card" id="quickSports"><b>SPORT</b>Todos</button>
+  </div>
+  <div class="status" id="status">Cargando guía DobleM...</div>
+  <section id="events"></section>
+  <button id="loadMoreBtn" class="load-more">Cargar más eventos</button>
+  <div class="footer-actions">
+    <button id="prevBtn">← Anteriores</button>
+    <button id="nextBtn">Siguientes →</button>
+  </div>
+  <div class="small">Fuente: DobleM · Si no carga en móvil, súbelo a GitHub Pages o Netlify para evitar bloqueos locales.</div>
+</main>
+
+<button class="fab-top" id="topBtn" aria-label="Subir arriba">↑</button>
+<nav class="bottom-nav" aria-label="Navegación rápida">
+  <button class="nav-btn active" id="navAll">Todo</button>
+  <button class="nav-btn" id="navToday">Hoy</button>
+  <button class="nav-btn" id="navLive">Directo</button>
+  <button class="nav-btn" id="navSearch">Buscar</button>
+</nav>
+
+<script>
+const EPG_URL = "https://raw.githubusercontent.com/davidmuma/EPG_dobleM/master/guiatv.xml";
+const PROXY_URLS = [
+  EPG_URL,
+  "https://api.allorigins.win/raw?url=" + encodeURIComponent(EPG_URL),
+  "https://corsproxy.io/?" + encodeURIComponent(EPG_URL)
+];
+
+const SPORT_WORDS = [
+  "fútbol","futbol","soccer","liga","laliga","champions","europa league","conference league","copa","mls",
+  "nba","baloncesto","basketball","wnba","euroleague","acb",
+  "tenis","tennis","roland","wimbledon","atp","wta","us open","australian open",
+  "formula","f1","fórmula","motogp","moto gp","nascar","indycar","motor",
+  "ufc","mma","boxeo","boxing","bellator",
+  "mlb","béisbol","beisbol","baseball","lmb",
+  "nhl","hockey",
+  "rugby","nfl","football","golf","ciclismo","cycling","dardos","snooker","padel","pádel"
+];
+
+const SPORT_MAP = {
+  futbol:["fútbol","futbol","soccer","laliga","liga","champions","mls","copa"],
+  baloncesto:["nba","baloncesto","basketball","wnba","euroleague","acb"],
+  tenis:["tenis","tennis","roland","wimbledon","atp","wta","open"],
+  motor:["formula","f1","fórmula","motogp","nascar","indycar","motor"],
+  mma:["ufc","mma","boxeo","boxing","bellator"],
+  beisbol:["mlb","béisbol","beisbol","baseball","lmb"],
+  hockey:["nhl","hockey"],
+  rugby:["rugby"],
+  golf:["golf"]
+};
+
+const SPAIN_CHANNEL_HINTS = [
+  "movistar","m+","dazn","eurosport","teledeporte","rtve","vamos","liga tv","laliga",
+  "gol","gol play","marca","mitele","mediaset","atresmedia","realmadrid tv","barça tv",
+  "esport3","aragón tv","canal sur","tv3"
+];
+
+let allEvents = [];
+let pageOffset = 0;
+let visibleLimit = 120;
+const DAYS_PER_PAGE = 3;
+const STEP_EVENTS = 80;
+
+const $ = id => document.getElementById(id);
+
+function pad(n){return String(n).padStart(2,"0")}
+function parseXmlDate(s){
+  const y=s.slice(0,4), m=s.slice(4,6), d=s.slice(6,8), hh=s.slice(8,10), mm=s.slice(10,12), ss=s.slice(12,14)||"00";
+  const rest=s.slice(14).trim();
+  let iso = `${y}-${m}-${d}T${hh}:${mm}:${ss}`;
+  const z = rest.match(/([+-]\d{4})/);
+  if(z) iso += z[1].slice(0,3)+":"+z[1].slice(3);
+  else iso += "Z";
+  return new Date(iso);
+}
+function formatTime(d){return new Intl.DateTimeFormat("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"}).format(d)}
+function dateKey(d){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+function dayLabel(key){
+  const d = new Date(key+"T12:00:00+02:00");
+  return new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"2-digit",month:"long",timeZone:"Europe/Madrid"}).format(d);
+}
+function cleanText(t){
+  return (t||"").replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
+}
+function escapeHtml(text){
+  return String(text || "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+function isSport(title, channel){
+  const txt = (title+" "+channel).toLowerCase();
+  return SPORT_WORDS.some(w=>txt.includes(w));
+}
+function sportMatches(ev, sport){
+  if(sport==="all") return true;
+  const txt = (ev.title+" "+ev.channel).toLowerCase();
+  return (SPORT_MAP[sport]||[]).some(w=>txt.includes(w));
+}
+function channelScore(ch){
+  const t = (ch||"").toLowerCase();
+  let score = 0;
+  SPAIN_CHANNEL_HINTS.forEach(w => { if(t.includes(w)) score += 5; });
+  return score;
+}
+function isLive(ev){
+  const now = new Date();
+  return ev.start <= now && ev.end >= now;
+}
+function startOfMadridDay(offset=0){
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+  const d = new Date(parts+"T00:00:00+02:00");
+  d.setDate(d.getDate()+offset);
+  return d;
+}
+function endOfRange(){
+  const d = startOfMadridDay(pageOffset + DAYS_PER_PAGE);
+  return d;
+}
+function buildChips(){
+  const chips = [
+    ["all","Todos"],["live","Directo"],["today","Hoy"],["futbol","Fútbol"],["baloncesto","NBA/Basket"],
+    ["tenis","Tenis"],["motor","Motor"],["mma","MMA/Boxeo"],["beisbol","MLB/LMB"]
+  ];
+  $("chips").innerHTML = chips.map(c=>`<button class="chip" data-chip="${c[0]}">${c[1]}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(btn=>{
+    btn.onclick=()=>{
+      const v=btn.dataset.chip;
+      if(["all","live","today"].includes(v)) $("mode").value=v;
+      else $("sport").value=v;
+      visibleLimit = 120;
+      render();
+    };
+  });
+}
+function applyActiveChips(){
+  document.querySelectorAll(".chip").forEach(btn=>{
+    const v=btn.dataset.chip;
+    btn.classList.toggle("active", $("mode").value===v || $("sport").value===v || (v==="all" && $("mode").value==="all" && $("sport").value==="all"));
+  });
+}
+function updateNav(){
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if($("mode").value==="today") $("navToday").classList.add("active");
+  else if($("mode").value==="live") $("navLive").classList.add("active");
+  else $("navAll").classList.add("active");
+}
+function render(){
+  applyActiveChips();
+  updateNav();
+  const q = $("search").value.toLowerCase().trim();
+  const sport = $("sport").value;
+  const mode = $("mode").value;
+  const from = startOfMadridDay(pageOffset);
+  const to = endOfRange();
+
+  let list = allEvents.filter(ev => ev.start >= from && ev.start < to);
+  if(mode==="live") list = list.filter(isLive);
+  if(mode==="today") {
+    const today = dateKey(new Date());
+    list = list.filter(ev => ev.dayKey === today);
+  }
+  list = list.filter(ev => sportMatches(ev,sport));
+  if(q) list = list.filter(ev => (ev.title+" "+ev.channel).toLowerCase().includes(q));
+
+  list.sort((a,b)=> channelScore(b.channel)-channelScore(a.channel) || a.start-b.start);
+
+  const total = list.length;
+  const visibleList = list.slice(0, visibleLimit);
+  $("status").textContent = `${visibleList.length} de ${total} eventos · ${dayLabel(dateKey(from))} a ${dayLabel(dateKey(new Date(to-1)))}`;
+  $("loadMoreBtn").classList.toggle("show", total > visibleLimit);
+
+  const groups = {};
+  visibleList.forEach(ev => (groups[ev.dayKey] ||= []).push(ev));
+
+  if(!visibleList.length){
+    $("loadMoreBtn").classList.remove("show");
+    $("events").innerHTML = `<div class="empty">No hay eventos deportivos con esos filtros.</div>`;
+    return;
+  }
+
+  $("events").innerHTML = Object.keys(groups).sort().map(day=>{
+    const items = groups[day].sort((a,b)=>a.start-b.start).map(ev=>`
+      <article class="event">
+        <div class="top">
+          <div class="time">${formatTime(ev.start)}</div>
+          ${isLive(ev) ? `<div class="live">EN DIRECTO</div>` : ``}
+        </div>
+        <div class="title">${escapeHtml(ev.title)}</div>
+        <div class="meta">
+          <span class="tag channel">${escapeHtml(ev.channel || "Canal sin nombre")}</span>
+          <span class="tag">Fin: ${formatTime(ev.end)}</span>
+        </div>
+        ${ev.obs ? `
+          <details class="obs">
+            <summary>Ver observaciones</summary>
+            <div class="obs-text">${escapeHtml(ev.obs)}</div>
+          </details>
+        ` : ``}
+      </article>
+    `).join("");
+    return `<div class="day-title"><span>${dayLabel(day)}</span><span>${groups[day].length} eventos</span></div>${items}`;
+  }).join("");
+}
+
+async function fetchEPG(){
+  let lastError = "";
+  for(const url of PROXY_URLS){
+    try{
+      const res = await fetch(url, {cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const text = await res.text();
+      if(!text.includes("<tv")) throw new Error("XML no válido");
+      return text;
+    }catch(e){ lastError = e.message; }
+  }
+  throw new Error(lastError || "No se pudo cargar la guía");
+}
+
+async function load(){
+  buildChips();
+  $("events").innerHTML = `<div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div>`;
+  try{
+    const xmlText = await fetchEPG();
+    const xml = new DOMParser().parseFromString(xmlText,"text/xml");
+    const channels = {};
+    xml.querySelectorAll("channel").forEach(ch=>{
+      const id = ch.getAttribute("id");
+      const name = cleanText(ch.querySelector("display-name")?.textContent || id);
+      channels[id]=name;
+    });
+
+    const events = [];
+    xml.querySelectorAll("programme").forEach(p=>{
+      const title = cleanText(p.querySelector("title")?.textContent || "");
+      const desc = cleanText(p.querySelector("desc")?.textContent || "");
+      const category = cleanText(p.querySelector("category")?.textContent || "");
+      const channel = channels[p.getAttribute("channel")] || p.getAttribute("channel") || "";
+      const fullTitle = title || desc || "Evento deportivo";
+      const obsParts = [];
+      if(desc && desc.toLowerCase() !== title.toLowerCase()) obsParts.push(desc);
+      if(category) obsParts.push("Categoría: " + category);
+      if(!isSport(fullTitle + " " + desc + " " + category, channel)) return;
+      const start = parseXmlDate(p.getAttribute("start"));
+      const end = parseXmlDate(p.getAttribute("stop"));
+      if(isNaN(start) || isNaN(end)) return;
+      events.push({
+        title: fullTitle,
+        obs: obsParts.join(" · "),
+        channel,
+        start,
+        end,
+        dayKey: dateKey(start)
+      });
+    });
+
+    allEvents = events;
+    render();
+  }catch(e){
+    $("status").textContent = "Error cargando la guía: " + e.message;
+    $("events").innerHTML = `<div class="empty">Prueba a subir este HTML a GitHub Pages/Netlify. Algunos móviles bloquean la carga directa por CORS o conexión local.</div>`;
+  }
+}
+
+$("search").addEventListener("input", ()=>{ visibleLimit = 120; render(); });
+$("sport").addEventListener("change", ()=>{ visibleLimit = 120; render(); });
+$("mode").addEventListener("change", ()=>{ visibleLimit = 120; render(); });
+$("loadMoreBtn").onclick=()=>{ visibleLimit += STEP_EVENTS; render(); };
+$("prevBtn").onclick=()=>{ pageOffset-=DAYS_PER_PAGE; visibleLimit = 120; render(); window.scrollTo({top:0,behavior:"smooth"}); };
+$("nextBtn").onclick=()=>{ pageOffset+=DAYS_PER_PAGE; visibleLimit = 120; render(); window.scrollTo({top:0,behavior:"smooth"}); };
+
+function setupBubbleSelect(selectId, title){
+  const sel = $(selectId);
+  sel.classList.add("native-hidden");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "bubble-select";
+  btn.dataset.forSelect = selectId;
+  sel.parentNode.insertBefore(btn, sel.nextSibling);
+
+  const updateText = () => {
+    btn.textContent = sel.options[sel.selectedIndex]?.text || "Seleccionar";
+  };
+  updateText();
+
+  btn.onclick = () => openBubble(sel, title, updateText);
+  sel.addEventListener("change", updateText);
+}
+
+function openBubble(sel, title, updateText){
+  $("bubbleTitle").textContent = title;
+  $("bubbleOptions").innerHTML = Array.from(sel.options).map(opt => `
+    <button type="button" class="bubble-option ${opt.value === sel.value ? "active" : ""}" data-value="${escapeHtml(opt.value)}">
+      ${escapeHtml(opt.text)}
+    </button>
+  `).join("");
+
+  $("bubbleBackdrop").classList.add("show");
+  $("bubbleMenu").classList.add("show");
+
+  document.querySelectorAll(".bubble-option").forEach(btn=>{
+    btn.onclick = () => {
+      sel.value = btn.dataset.value;
+      sel.dispatchEvent(new Event("change"));
+      updateText();
+      closeBubble();
+    };
+  });
+}
+
+function closeBubble(){
+  $("bubbleBackdrop").classList.remove("show");
+  $("bubbleMenu").classList.remove("show");
+}
+
+$("bubbleBackdrop").onclick = closeBubble;
+
+$("topBtn").onclick = () => window.scrollTo({top:0, behavior:"smooth"});
+$("navAll").onclick = () => { $("mode").value="all"; visibleLimit=120; render(); };
+$("navToday").onclick = () => { $("mode").value="today"; visibleLimit=120; render(); };
+$("navLive").onclick = () => { $("mode").value="live"; visibleLimit=120; render(); };
+$("navSearch").onclick = () => { $("search").focus(); window.scrollTo({top:0, behavior:"smooth"}); };
+
+$("quickToday").onclick = () => { $("mode").value="today"; visibleLimit=120; render(); };
+$("quickLive").onclick = () => { $("mode").value="live"; visibleLimit=120; render(); };
+$("quickSports").onclick = () => { $("sport").value="all"; $("mode").value="all"; visibleLimit=120; render(); };
+
+setupBubbleSelect("sport", "Elegir deporte");
+setupBubbleSelect("mode", "Elegir vista");
+
+load();
+</script>
+</body>
+</html>
